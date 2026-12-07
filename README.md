@@ -16,9 +16,15 @@ test_dungeon.py — what each test checks.
 
 ## Design decisions
 Combat:
+Combat is set with two functions:
+hero_attack and monster_attack
+hero_attack occurs when the user types "2" into action_list input. It calculates the strength, attack power, and random roll and adds them together to deduce from monster_health. After this calculations, the program will check if the monster_hp is zero. If this check doesn't pass, monster_attack will calculate a random roll into 5 and deduce the result from hero_health.
+If hero_health reaches zero (at any point) the game loop will break and the player will be forced to restart the game.
 
 Inventory:
-
+The inventory system utilizes a dictionary system to store item names. These item names have their own dictionary items of Name, weaponPower, and weaponDurability that are called back whenever the name associated with the slot changes.
+	For potions, this remains relatively the same except instead of adding one potion per potion slot, each potion slot has an associated potion type that is added onto whenever potions are obtained.
+	whenever a sword is offered (via offer_weapon(found):) and the user accepts it, the Name of slot 1 or slot 2 will go from empty to whichever weapon is found.
 Action List:
 
 Room Generation:
