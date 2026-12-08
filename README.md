@@ -127,12 +127,11 @@ Jordan:
 	dice_roll
 	hero_attack
 	action_list
-	Code to run the game 
+	main
 Rhys:
 	level_up
 
 ## Group Contributions
-room_generator
 describe_room
 
 
