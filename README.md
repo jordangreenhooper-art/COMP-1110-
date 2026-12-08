@@ -113,6 +113,7 @@ https://patorjk.com/software/taag/#p=display&f=JS+Bracket+Letters&t=Pythons+Dung
 
 
 ## Individual contributions
+All group members helped with every function but the member who did the most of the function takes ownership
 Name - Function
 Fabrizio:
 	inventory
@@ -122,9 +123,17 @@ Fabrizio:
 	offer_weapon
 	randomized_weapon
 	randomized_potion
-	part of describe_room
-	
-	
+Jordan: 
+	dice_roll
+	hero_attack
+	action_list
+	Code to run the game 
+Rhys:
+	level_up
+
+## Group Contributions
+room_generator
+describe_room
 
 
 
