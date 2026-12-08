@@ -1,0 +1,26 @@
+def main():
+    """Runs the game. calls title which asks for the user to press a button to start and then prints the title. describes the first room and then shows the user the action list so they can choose what to do.
+    Then it brings them through the 10 rooms alllowing them to choose what to do each time and when they have gone through 10 rooms enters them into the final boss room"""
+    global monster_health
+    title()
+    describe_room(1)
+    action_list()
+    if health <= 0:
+        return
+
+    for i in range(10):
+        monster_health = 10
+        describe_room(dice_roll(2, 4))
+        if health <= 0:
+            return
+        action_list()
+        if health <= 0:
+            return
+
+    describe_room(5)
+    while final_monster_health > 0 and health > 0:
+        action_list()
+
+
+if __name__ == "__main__":
+    main()
