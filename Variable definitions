@@ -1,0 +1,32 @@
+xp = 1
+hero_lvl = 1 
+strength = 5
+max_health = 10
+health = 10
+xp_up = 10
+monster = False
+monster_health = 10
+monster_damage = 5
+final_monster = False
+final_monster_health = 50
+final_monster_damage = 5 + dice_roll(1, 4)
+halfPotion = max_health // 2
+halfXp = xp_up // 2
+count = 0
+# weapon options
+empty = {"Name": "Empty"}
+bareKnuckles = {"Name": "Bare Knuckles", "weaponPower": 3, "weaponDurability": 999}
+woodWeapon = {"Name": "Wooden Sword", "weaponPower": 5, "weaponDurability": 8}
+bronzeWeapon = {"Name": "Bronze Sword", "weaponPower": 7, "weaponDurability": 10}
+excalibur = {"Name": "Excalibur Sword", "weaponPower": 15, "weaponDurability": 100}
+# potion options
+maxHealthPotion = {"Name": "Maximum health potion", "Health restored": max_health, "Quantity": 0}
+halfHealthPotion = {"Name": "Medium health potion", "Health restored": halfPotion, "Quantity": 0}
+halfXpPotion = {"Name": "Medium experience potion", "Experience gained": halfXp, "Quantity": 0}
+
+inventorySlots = {"slotWeapon1": dict(empty),
+                  "slotWeapon2": dict(empty),
+                  "slotPotion1": dict(maxHealthPotion),
+                  "slotPotion2": dict(halfHealthPotion),
+                  "slotPotion3": dict(halfXpPotion)
+                  }
