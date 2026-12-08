@@ -114,6 +114,14 @@ https://patorjk.com/software/taag/#p=display&f=JS+Bracket+Letters&t=Pythons+Dung
 
 ## Individual contributions
 Name - Function
+Fabrizio:
+	inventory
+	monster_attack
+	tool_durability
+	label
+	offer_weapon
+	
+	
 
 
 
