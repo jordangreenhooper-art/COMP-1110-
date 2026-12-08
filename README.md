@@ -120,6 +120,9 @@ Fabrizio:
 	tool_durability
 	label
 	offer_weapon
+	randomized_weapon
+	randomized_potion
+	part of describe_room
 	
 	
 
