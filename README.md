@@ -19,6 +19,11 @@ This functions acts as a dice roll for certain actions and prompts in the game. 
 def lvl_up():
 This function occurs while xp is greater or equal to 10. It acts as a reward for killing enough monsters or obtaining xp potions. Whenever xp is equal or greater than 10, hero_lvl will increase by 1, strength will increase by 2, max_health will increase by 5, and the player's health will be brought back up to their maximum by making health = max_health. To ensure the player doesn;t constantly level up, 10 xp will be reduced from the player's current xp.
 
+
+			
+def inventory():
+This acts as the player's storage space. It can retain up to 2 weapons in two empty dictionaries and hold an endless amount of max health potions, medium health potions, and medium xp potions. The potion slots are fixed with unfixed quantities to give the player more room for potions with less inventory clutter. 
+
 f"What do you want to do?\n"
             f"1 to change assign main weapon.\n"
             f"2 to discard an item. \n"
@@ -33,16 +38,45 @@ Entering 2 will prompt a "discard item" selection. First, all weapon and potions
 Entering 3 will simply show the player's obtained weapons and potions quantities. The player can also see their health compared to max_health, strength, and current xp.
 
 Entering 4 will prompt potion selections. If a slot is selected that contains 0 quantities of potion, the function will print: "No potions left to use..." and remain int he function. When a maximum health potion is avaialable, the function will check if the player's health is equal or greater to max_health; if health is at max, the function prints "Your health is already full.". If the player's health is less than their max_health, their health will brought back to max and the quantity of max health potions will decrease by 1.
-			
-def inventory():
-This acts as the player's storage space. It can retain up to 2 weapons in two empty dictionaries and hold an endless amount of max health potions, medium health potions, and medium xp potions. The potion slots are fixed with unfixed quantities to give the player more room for potions with less inventory clutter. 
 The inventory can be prompted to:
-test_dungeon.py — what each test checks.
 
 Entering 5 simply leaves inventory selection.
 
 def tool_durability():
-Tool durability first checks if the current weapon is 
+After each attack, the main weapon's durability gets substracted by one, when durability reaches 0 it breaks and automatically discards weapon from inventory to bareKnucles
+
+def hero_attack(damage, defender_armour): 
+returns the ammount of damage the player does everytime they choose to attack by adding the damage previously defined with a dice roll between 1 and 6 and subtracting the defenders armour
+
+def monster_attack(attack_power, defender_armour):
+Calculates the ammount of damage the monster does everytime they attack back by attack_power plus a dice roll from 1 to 4 and finally substracted by the defender_armour. It returns the result of that operation
+
+def label(item):
+Shows a weapon as a clean string, instead of a dictionary, it returns the weapon as text
+
+def offer_weapon(found):
+Shows a found weapon and lets the player keep it, swap it for one they carry, or leave it. Returns True if the player took it, False if they left it.
+
+def randomized_weapon():
+Rolls d100: 60% to wooden, 33% to bronze, 7% to excalibur
+
+def randomized_potion():
+Rolls a dice of three to pick a type of potion, then, another dice of 100 pick the probability to get an amount of potions
+
+ def describe_room(room_number):
+ chooses a random preset room everytime the user proceeds through the dungeon
+
+ def action_list():
+ Allows the player to choose between 4 different actions; attack a monster, run away from a monster, enter the next room, or open their inventory to use a potion or switch weapons. if they input 1 it returns the damage done to the monster and how much the monster did back, if there is no monster it returns 'There are no monsters to be found here...'. 
+    if the player inputs 2 and there is a monster it gives them a 50% chance to run away if they get away it returns the next room, if they dont it reutrns that they were unable to run away and the monster attacks, if there is no monster it returns the next room
+    if the player inputs 3 it opens their inventory where they can then choose any of the 5 options in the inventory.
+
+def title():
+Shows a title and asks for any key to start playing.
+
+def main():
+Runs the game. calls title which asks for the user to press a button to start and then prints the title. describes the first room and then shows the user the action list so they can choose what to do. Then it brings them through the 10 rooms alllowing them to choose what to do each time and when they have gone through 10 rooms enters them into the final boss room. Once The final boss is beaten or your health drops below 0 the game ends.
+
 
 
 ## Design decisions
@@ -88,10 +122,8 @@ pytest test_project.py
 
 
 ## Known limitations
-- Monster damage is can only be 5 dmg max (randomize roll max)
-- 
-## Individual contributions
-Name — which functions they wrote.
+- Monster damage is can only be 9 dmg max (randomize roll max)
+
 
 ## Sources
 Pytest Setup and asserts:
