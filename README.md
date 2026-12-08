@@ -123,7 +123,7 @@ pytest test_project.py
 
 ## Known limitations
 - Monster damage is can only be 9 dmg max (randomize roll max)
-
+- Final Boss damage 
 
 ## Sources
 Pytest Setup and asserts:
@@ -163,7 +163,9 @@ Jordan:
 	main
 Rhys:
 	level_up
-    randomized_potion(original version)
+    health_potion(original version)
+	describe_room
+	
 	
 ## Group Contributions
 describe_room
