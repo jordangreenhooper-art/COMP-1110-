@@ -122,7 +122,7 @@ Fabrizio:
 	label
 	offer_weapon
 	randomized_weapon
-	randomized_potion
+	randomized_potion(updated & final version)
 Jordan: 
 	dice_roll
 	hero_attack
@@ -130,7 +130,8 @@ Jordan:
 	main
 Rhys:
 	level_up
-
+    randomized_potion(original version)
+	
 ## Group Contributions
 describe_room
 
