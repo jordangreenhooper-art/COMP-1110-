@@ -25,33 +25,66 @@ Inventory:
 The inventory system utilizes a dictionary system to store item names. These item names have their own dictionary items of Name, weaponPower, and weaponDurability that are called back whenever the name associated with the slot changes.
 	For potions, this remains relatively the same except instead of adding one potion per potion slot, each potion slot has an associated potion type that is added onto whenever potions are obtained.
 	whenever a sword is offered (via offer_weapon(found):) and the user accepts it, the Name of slot 1 or slot 2 will go from empty to whichever weapon is found.
+
 Action List:
 
 Room Generation:
 
-Final Boss Deisign:
+Final Boss Design:
 
 
 ## How to run it
 pip install -r requirements.txt
 python3 project.py
+How to run main game code/play Python's Dungeon
+1. Download game_code.py
+2. create folder (it can be named anything)
+3. Place game_code.py into folder
+4. Go to folder title and enter "cmd"
+5. cmd prompt will appear with the folder directory typed out. next to the folder directory, type "dir" to open the folder within the terminal.
+6. simply type the file (game_code.py) desired and the game will start! If you have an IDE (such as VS Code, it may auto-launch)
 
-## How to run the tests
+If the user has an IDE:
+1:Download game_code.py
+2:Open files and double click game_code.py
+3:Your IDE will auto-launch and place the game within a new file
+4:Run the game by clicking the play/run button in the top right corner of the IDE
+
+
+## How to run the tests:
 pytest test_project.py
 
+
+
 ## Known limitations
-
-
+- Monster damage is can only be 5 dmg max (randomize roll max)
+- 
 ## Individual contributions
 Name — which functions they wrote.
 
 ## Sources
-Any external code, tutorial, or documentation you drew on, and where it is used.
+Pytest Setup and asserts:
+https://www.youtube.com/watch?v=EgpLj86ZHFQ
+https://www.youtube.com/watch?v=mzlH8lp4ISA
+https://docs.pytest.org/en/stable/how-to/monkeypatch.html
+
+Running a python file in terminal/cmd prompt:
+https://www.youtube.com/watch?v=s8bp1OavluQ
+
+ASCII Art of Chest in title:
+https://www.asciiart.eu/art/a08d313773d5a75e
+(Art by ejm97 (watermark below art))
+
+ASCII Art Text in Title:
+https://patorjk.com/software/taag/#p=display&f=JS+Bracket+Letters&t=Pythons+Dungeon&x=none&v=4&h=4&w=80&we=false
+(JS Bracket Letters)
+
 
 
 
 ## Individual contributions
 Name - Function
 
-## Sources
-Any external code, tutorial, or documentation you drew on, and where it is used.
+
+
+
