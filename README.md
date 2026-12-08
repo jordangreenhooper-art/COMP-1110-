@@ -42,6 +42,7 @@ test_dungeon.py — what each test checks.
 Entering 5 simply leaves inventory selection.
 
 def tool_durability():
+Tool durability first checks if the current weapon is 
 
 
 ## Design decisions
