@@ -260,11 +260,13 @@ def tool_durability():
         print ("Your weapon just broke! Now it's you and your bare hands.")
 
 
-def hero_attack(damage): 
+def hero_attack(damage, defender_armour): 
     """"returns the ammount of damage the player does everytime they choose to attack by adding the damage previously defined with a dice roll between 1 and 6 and subtracting the defenders armour"""
     roll = dice_roll(1, 6)
-    damage_done = damage + roll
-    return damage_done 
+    if damage + roll >= defender_armour:
+        return damage + roll - defender_armour
+    else:
+        return 0
 def monster_attack(attack_power, defender_armour):
   """Calculates the ammount of damage the monster does everytime they attack back by attack_power plus a dice roll from 1 to 4 and finally substracted
   by the defender_armour. It returns the result of that operation"""
@@ -645,7 +647,5 @@ while health > 0:
   describe_room(5)
   if health <= 0:
     break
-  while final_monster_health > 0:
+  while final_monster_health > 0 and health > 0:
     action_list()
-    if health <= 0:
-      break
