@@ -11,8 +11,38 @@ Python's Dungeon is a early 90's esque dungeon crawler set in a traiditonal dnd 
 	Once the player has gone through 10 randomized rooms, Kefka's room will always be the next room. The final boss room works similar to a combat room, except that enemey health and attack are much greater. Once Kefka's health reaches 0, the game will inform the user of this and prompt them to enter the next room, in which, the game will print a short celebratory message and end the game. 
 
 ## The files
-dungeon.py — what main() does, and what each of your functions is for.
+dungeon.py — what main() does, and what each of your functions do
+functions:
+def dice roll(start, side):
+This functions acts as a dice roll for certain actions and prompts in the game. It is used as a random number generator that can be added to combat, run away, and room description to give a sense of uncertainty to every action. Making every game a different experience.
+
+def lvl_up():
+This function occurs while xp is greater or equal to 10. It acts as a reward for killing enough monsters or obtaining xp potions. Whenever xp is equal or greater than 10, hero_lvl will increase by 1, strength will increase by 2, max_health will increase by 5, and the player's health will be brought back up to their maximum by making health = max_health. To ensure the player doesn;t constantly level up, 10 xp will be reduced from the player's current xp.
+
+f"What do you want to do?\n"
+            f"1 to change assign main weapon.\n"
+            f"2 to discard an item. \n"
+            f"3 to see your current items and stats. \n"
+            f"4 to select a potion. \n"
+            f"5 to close inventory\n").strip()
+
+Entering 1 will check each slots status as "Empty" or containing a weapon. If slot 1 and/or 2 are "Empty", the assigned weapon will be returned as "bareKnuckles". If a slot that the user selects contains a weapon, damage will be reassigned to the value of "weaponPower".
+
+Entering 2 will prompt a "discard item" selection. First, all weapon and potions slots and their contents will be shown. When either of the weapon slots are chosen, the function will check if the selected slot is "Empty", if so, the function will print "This slot is currently empty" while still allowing a choice to be made. If the slot contains a weapon, that slot will be changed to empty and currentWeapon will become bareKnuckles. For potion slots, a check will be made to see if the quantity is zero: if so, the function prints "This slot is currently empty". If the slot contains potions, all potions will be discarded from said slot (returned to 0).
+
+Entering 3 will simply show the player's obtained weapons and potions quantities. The player can also see their health compared to max_health, strength, and current xp.
+
+Entering 4 will prompt potion selections. If a slot is selected that contains 0 quantities of potion, the function will print: "No potions left to use..." and remain int he function. When a maximum health potion is avaialable, the function will check if the player's health is equal or greater to max_health; if health is at max, the function prints "Your health is already full.". If the player's health is less than their max_health, their health will brought back to max and the quantity of max health potions will decrease by 1.
+			
+def inventory():
+This acts as the player's storage space. It can retain up to 2 weapons in two empty dictionaries and hold an endless amount of max health potions, medium health potions, and medium xp potions. The potion slots are fixed with unfixed quantities to give the player more room for potions with less inventory clutter. 
+The inventory can be prompted to:
 test_dungeon.py — what each test checks.
+
+Entering 5 simply leaves inventory selection.
+
+def tool_durability():
+
 
 ## Design decisions
 Combat:
