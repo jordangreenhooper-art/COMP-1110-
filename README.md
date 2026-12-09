@@ -1,6 +1,6 @@
 # Project title
 
-#### Interactive app: <Google AI Studio app URL> file:///C:/Users/jorda/Downloads/python_dungeon_visual_interface.html
+#### Interactive app: file:///C:/Users/jorda/Downloads/python_dungeon_visual_interface.html
 #### Team: Fabrizio, Jordan, Rhys — COMP 1110, Fall 2026
 #### Repository: https://github.com/jordangreenhooper-art/COMP-1110-
 
@@ -19,8 +19,6 @@ This functions acts as a dice roll for certain actions and prompts in the game. 
 def lvl_up():
 This function occurs while xp is greater or equal to 10. It acts as a reward for killing enough monsters or obtaining xp potions. Whenever xp is equal or greater than 10, hero_lvl will increase by 1, strength will increase by 2, max_health will increase by 5, and the player's health will be brought back up to their maximum by making health = max_health. To ensure the player doesn;t constantly level up, 10 xp will be reduced from the player's current xp.
 
-
-			
 def inventory():
 This acts as the player's storage space. It can retain up to 2 weapons in two empty dictionaries and hold an endless amount of max health potions, medium health potions, and medium xp potions. The potion slots are fixed with unfixed quantities to give the player more room for potions with less inventory clutter. 
 
@@ -77,8 +75,6 @@ Shows a title and asks for any key to start playing.
 def main():
 Runs the game. calls title which asks for the user to press a button to start and then prints the title. describes the first room and then shows the user the action list so they can choose what to do. Then it brings them through the 10 rooms allowing them to choose what to do each time and when they have gone through 10 rooms enters them into the final boss room. Once The final boss is beaten or your health drops below 0 the game ends.
 
-
-
 ## Design decisions
 Combat:
 Combat is set with two functions:
@@ -91,12 +87,9 @@ The inventory system utilizes a dictionary system to store item names. These ite
 	For potions, this remains relatively the same except instead of adding one potion per potion slot, each potion slot has an associated potion type that is added onto whenever potions are obtained.
 	whenever a sword is offered (via offer_weapon(found):) and the user accepts it, the Name of slot 1 or slot 2 will go from empty to whichever weapon is found.
 
-Action List:
-
-Room Generation:
-
-Final Boss Design:
-
+describe_room():
+We decided to make the room types randomized so that each run can be different. This makes the game less monotonous and retain some replay value. 
+	To keep said rooms interesting, we gave them all two unique room descriptions.
 
 ## How to run it
 pip install -r requirements.txt
@@ -115,11 +108,22 @@ If the user has an IDE:
 3:Your IDE will auto-launch and place the game within a new file
 4:Run the game by clicking the play/run button in the top right corner of the IDE
 
-
 ## How to run the tests:
 pytest test_project.py
-
-
+1. Download VS Code at https://code.visualstudio.com/
+2. Place both the dungeon.py code and test_dungeon.py into a new folder
+3. Download the "Python" Extension at https://marketplace.visualstudio.com/items?itemName=ms-python.python
+4. open terminal
+5. type pip install pytest in terminal
+6. if this doesn;t work, type python -m pip install pytest
+7. Click the bubbling flask icon on the left side
+8. select "configure pytest"
+9. select Python
+10. select .root()
+11. open terminal (in VS Code)
+13. open test_dungeon.py
+14. press the play button
+15. and tests will run!
 
 ## Known limitations
 - Monster damage is can only be 9 dmg max (randomize roll max)
@@ -143,8 +147,6 @@ https://patorjk.com/software/taag/#p=display&f=JS+Bracket+Letters&t=Pythons+Dung
 (JS Bracket Letters)
 
 
-
-
 ## Individual contributions
 All group members helped with every function but the member who did the most of the function takes ownership
 Name - Function
@@ -155,7 +157,7 @@ Fabrizio:
 	label
 	offer_weapon
 	randomized_weapon
-	randomized_potion(updated & final version)
+	health_potion(updated & final version)
 Jordan: 
 	dice_roll
 	hero_attack
