@@ -5,9 +5,9 @@
 #### Repository: https://github.com/jordangreenhooper-art/COMP-1110-
 
 ## Description
-Python's Dungeon is a early 90's esque dungeon crawler set in a traiditonal dnd style dungeon. The goal of the game is to pass 10 rooms and defeat Kefka without reaching 0 health. The game will start out prompting any key to start, once a key is entered, the title graphic will appears and ask the user what they would like to do (action_list). The options the player has are selected by numbers 1-4: 1 attack (for combat. If there is no enemy, it prompts a short message and deals no damage.) 2: run (for combat) or move to the next room (outside of comabt) 3: check inventory. This prompt allows users to see how many potions they have, what weapons they have/can equip, their hp, xp, and strength, and give the choice to dispose of an item.
+Python's Dungeon is a early 90's esque dungeon crawler set in a traditional dnd style dungeon. The goal of the game is to pass 10 rooms and defeat Kefka without reaching 0 health. The game will start out prompting any key to start, once a key is entered, the title graphic will appears and ask the user what they would like to do (action_list). The options the player has are selected by numbers 1-4: 1 attack (for combat. If there is no enemy, it prompts a short message and deals no damage.) 2: run (for combat) or move to the next room (outside of combat) 3: check inventory. This prompt allows users to see how many potions they have, what weapons they have/can equip, their hp, xp, and strength, and give the choice to dispose of an item.
 	Once the player moves from the title screen, every room from then on is randomized. Randomization occurs by a random type (empty, combat, or item) of room being rolled. Once a type of room is rolled, the variation of the room (different description/item) is decided by a random roll.
-	If a monster is in a room (combat room), the "2" action will function as a "run away" prompt than a "progress" action. The run action rolls a d2 and adds 1 to a counter: if the output is x, the program will print "Unable to run away" and keep combat running. If the output is x, then combat will end and the user will enter the next room. If the counter (which is added onto with every 2 action) reaches 3, the run function will only print "Unable to get away!" and keep the user in combat until the enemey's health reaches 0. As they player goes through the game, they will encounter item rooms that either contain: a potion (max health, medium health, or medium xp) or a sword (wood, bronze, and excalibur) all items picked up will be added to the inventory function and can be examined, disposed, and equipped at any point (except after a game over or when the game is beaten) during the game.
+	If a monster is in a room (combat room), the "2" action will function as a "run away" prompt than a "progress" action. The run action rolls a d2 and adds 1 to a counter: if the output is x, the program will print "Unable to run away" and keep combat running. If the output is x, then combat will end and the user will enter the next room. If the counter (which is added onto with every 2 action) reaches 3, the run function will only print "Unable to get away!" and keep the user in combat until the enemies health reaches 0. As they player goes through the game, they will encounter item rooms that either contain: a potion (max health, medium health, or medium xp) or a sword (wood, bronze, and Excalibur) all items picked up will be added to the inventory function and can be examined, disposed, and equipped at any point (except after a game over or when the game is beaten) during the game.
 	Once the player has gone through 10 randomized rooms, Kefka's room will always be the next room. The final boss room works similar to a combat room, except that enemey health and attack are much greater. Once Kefka's health reaches 0, the game will inform the user of this and prompt them to enter the next room, in which, the game will print a short celebratory message and end the game. 
 
 ## The files
@@ -37,19 +37,19 @@ Entering 2 will prompt a "discard item" selection. First, all weapon and potions
 
 Entering 3 will simply show the player's obtained weapons and potions quantities. The player can also see their health compared to max_health, strength, and current xp.
 
-Entering 4 will prompt potion selections. If a slot is selected that contains 0 quantities of potion, the function will print: "No potions left to use..." and remain int he function. When a maximum health potion is avaialable, the function will check if the player's health is equal or greater to max_health; if health is at max, the function prints "Your health is already full.". If the player's health is less than their max_health, their health will brought back to max and the quantity of max health potions will decrease by 1.
+Entering 4 will prompt potion selections. If a slot is selected that contains 0 quantities of potion, the function will print: "No potions left to use..." and remain int he function. When a maximum health potion is available, the function will check if the player's health is equal or greater to max_health; if health is at max, the function prints "Your health is already full.". If the player's health is less than their max_health, their health will brought back to max and the quantity of max health potions will decrease by 1.
 The inventory can be prompted to:
 
 Entering 5 simply leaves inventory selection.
 
 def tool_durability():
-After each attack, the main weapon's durability gets substracted by one, when durability reaches 0 it breaks and automatically discards weapon from inventory to bareKnucles
+After each attack, the main weapon's durability gets subtracted by one, when durability reaches 0 it breaks and automatically discards weapon from inventory to bareKnucles
 
 def hero_attack(damage, defender_armour): 
-returns the ammount of damage the player does everytime they choose to attack by adding the damage previously defined with a dice roll between 1 and 6 and subtracting the defenders armour
+returns the amount of damage the player does every time they choose to attack by adding the damage previously defined with a dice roll between 1 and 6 and subtracting the defenders armour
 
 def monster_attack(attack_power, defender_armour):
-Calculates the ammount of damage the monster does everytime they attack back by attack_power plus a dice roll from 1 to 4 and finally substracted by the defender_armour. It returns the result of that operation
+Calculates the amount of damage the monster does every time they attack back by attack_power plus a dice roll from 1 to 4 and finally subtracted by the defender_armour. It returns the result of that operation
 
 def label(item):
 Shows a weapon as a clean string, instead of a dictionary, it returns the weapon as text
@@ -58,24 +58,24 @@ def offer_weapon(found):
 Shows a found weapon and lets the player keep it, swap it for one they carry, or leave it. Returns True if the player took it, False if they left it.
 
 def randomized_weapon():
-Rolls d100: 60% to wooden, 33% to bronze, 7% to excalibur
+Rolls d100: 60% to wooden, 33% to bronze, 7% to Excalibur
 
 def randomized_potion():
 Rolls a dice of three to pick a type of potion, then, another dice of 100 pick the probability to get an amount of potions
 
  def describe_room(room_number):
- chooses a random preset room everytime the user proceeds through the dungeon
+ chooses a random preset room every time the user proceeds through the dungeon
 
  def action_list():
  Allows the player to choose between 4 different actions; attack a monster, run away from a monster, enter the next room, or open their inventory to use a potion or switch weapons. if they input 1 it returns the damage done to the monster and how much the monster did back, if there is no monster it returns 'There are no monsters to be found here...'. 
-    if the player inputs 2 and there is a monster it gives them a 50% chance to run away if they get away it returns the next room, if they dont it reutrns that they were unable to run away and the monster attacks, if there is no monster it returns the next room
+    if the player inputs 2 and there is a monster it gives them a 50% chance to run away if they get away it returns the next room, if they don't it returns that they were unable to run away and the monster attacks, if there is no monster it returns the next room
     if the player inputs 3 it opens their inventory where they can then choose any of the 5 options in the inventory.
 
 def title():
 Shows a title and asks for any key to start playing.
 
 def main():
-Runs the game. calls title which asks for the user to press a button to start and then prints the title. describes the first room and then shows the user the action list so they can choose what to do. Then it brings them through the 10 rooms alllowing them to choose what to do each time and when they have gone through 10 rooms enters them into the final boss room. Once The final boss is beaten or your health drops below 0 the game ends.
+Runs the game. calls title which asks for the user to press a button to start and then prints the title. describes the first room and then shows the user the action list so they can choose what to do. Then it brings them through the 10 rooms allowing them to choose what to do each time and when they have gone through 10 rooms enters them into the final boss room. Once The final boss is beaten or your health drops below 0 the game ends.
 
 
 
