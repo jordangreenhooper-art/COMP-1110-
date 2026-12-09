@@ -1,6 +1,6 @@
 # Project title
 
-#### Interactive app: <Google AI Studio app URL>
+#### Interactive app: <Google AI Studio app URL> file:///C:/Users/jorda/Downloads/python_dungeon_visual_interface.html
 #### Team: Fabrizio, Jordan, Rhys — COMP 1110, Fall 2026
 #### Repository: https://github.com/jordangreenhooper-art/COMP-1110-
 
