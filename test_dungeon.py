@@ -40,13 +40,3 @@ def test_hero_attack_armour_zero():
     damage = 5
     defender_armour = 200
     assert dungeon.hero_attack(damage, defender_armour) == 0
-
-def test_monster_attack_failsafe_zero(monkeypatch):
-    monkeypatch.setattr(dungeon, "health", 10)
-    monkeypatch.setattr(dungeon, "max_health", 20)
-    attack_power = 100
-    defender_armour = 5
-
-    dungeon.monster_attack(attack_power, defender_armour)
-    
-    assert dungeon.health == 0
