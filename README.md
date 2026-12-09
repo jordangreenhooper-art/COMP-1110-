@@ -7,9 +7,9 @@
 ## Description
 Python's Dungeon is a early 90's esque dungeon crawler set in a traditional dnd style dungeon. The goal of the game is to pass 10 rooms and defeat Kefka (The final boss) without reaching 0 health. The game will start out prompting any key to start, once a key is entered, the title graphic will appears and ask the user what they would like to do (action_list). The options the player has are selected by numbers 1-4: 1 attack (for combat. If there is no enemy, it prompts a short message and deals no damage.) 2: run (for combat) or move to the next room (outside of combat) 3: check inventory. This prompt allows users to see how many potions they have, what weapons they have/can equip, their hp, xp, and strength, and give the choice to dispose of an item.
 	Once the player moves from the title screen, they enter the first room of the dungeon, which prints a short message introducing the game and the dungeon. then giving the user the action list so they can enter the rest of the dungeon. Every room from then on is randomized. Randomization occurs by a random type (empty, combat, or item) of room being rolled. Once a type of room is rolled, the variation of the room (different description/item) is decided by a random roll.
-	If a monster is in a room (combat room), the "2" action will function as a "run away" prompt than a "progress" action. The run action rolls a d2 and adds 1 to a counter: if the output is 1, the program will print "Unable to run away" and keep combat running. If the output is 2, then combat will end and the user will enter the next room. If the counter (which is added onto with every 2 action) reaches 3, the run function will only print "Unable to get away!" and keep the user in combat until the enemies or players health reaches 0. After combat ends, the "run away" counter resets to zero. 
+	If a monster is in a room (combat room), the "2" action will function as a "run away" prompt than a "progress" action. The run action rolls a d2 and adds 1 to a counter: if the output is 1, the program will print "Unable to run away" and keep combat running. If the output is 2, then combat will end and the user will enter the next room. If the counter (which is added onto with every 2 action) reaches 3, the run function will only print "Unable to get away!" and keep the user in combat until the enemy's or player's health reaches 0. After combat ends, the "run away" counter resets to zero. 
 	As they player goes through the game, they will encounter item rooms that either contain: a potion (max health, medium health, or medium xp) or a sword (wood, bronze, and Excalibur). Each sword has a unique chance to appear with the wooden sword being the most common and Excalibur being the rarest. all items picked up will be added to the inventory function and can be examined, disposed, and equipped at any point (except after a game over or when the game is beaten) during the game.
-	Once the player has gone through 10 randomized rooms, Kefka's room will always be the next room. The final boss room works similar to a combat room, except that enemy health and attack are much greater. Once Kefka's health reaches 0, the game will inform the user of this and prompt them to enter the next room, in which, the game will print a short celebratory message and end the game.
+	Once the player has gone through 9 randomized rooms, Kefka's room will always be the next room. The final boss room works similar to a combat room, except that enemy health and attack are much greater. Once Kefka's health reaches 0, the game will inform the user of this and prompt them to enter the next room, in which, the game will print a short celebratory message and end the game.
 	We chose to do a dungeon crawl for our project as an homage to rpgs we've played and loved.
 
 ## The files
@@ -131,7 +131,7 @@ pytest test_project.py
 15. and tests will run!
 
 ## Known limitations
-- Monster damage is can only be 9 dmg max (randomize roll max)
+- Monster damage can only be 9 dmg max (randomize roll max)
 - Final Boss damage maxes out at 13
 - Monster Health is always the same
 - You can only hold two swords
