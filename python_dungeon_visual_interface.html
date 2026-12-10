@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Python Dungeon — Dark Fantasy Crawler</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-obsidian: #0a0b0e;
+      --panel-stone: #12141b;
+      --panel-elevated: #181b24;
+      --border-iron: #282d3c;
+      --torch-amber: #f59e0b;
+      --crimson-blood: #dc2626;
+    }
+
+    body {
+      background-color: var(--bg-obsidian);
+      color: #e5e7eb;
+      font-family: 'Inter', sans-serif;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.08) 0%, transparent 55%),
+        radial-gradient(circle at 15% 85%, rgba(185, 28, 28, 0.07) 0%, transparent 45%);
+      min-height: 100vh;
+    }
+
+    .font-display {
+      font-family: 'Cinzel', serif;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    @keyframes torchFlicker {
+      0%, 100% { opacity: 0.9; transform: scale(1); }
+      25% { opacity: 0.72; transform: scale(0.98); }
+      50% { opacity: 1; transform: scale(1.02); }
+      75% { opacity: 0.8; transform: scale(0.99); }
+    }
+
+    @keyframes shakeHit {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .animate-torch {
+      animation: torchFlicker 3.2s infinite ease-in-out;
+    }
+
+    .animate-hit {
+      animation: shakeHit 0.35s ease-in-out;
+    }
+
+    .animate-float {
+      animation: floatSlow 3.5s ease-in-out infinite;
+    }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0e1015;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2b3040;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3e455c;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-500/30 selection:text-amber-200">
+
+  <!-- TITLE SCREEN OVERLAY -->
+  <div id="title-screen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#07080b]/95 backdrop-blur-md">
+    <div class="max-w-2xl w-full rounded-2xl border border-amber-500/30 bg-[#11131a] p-6 sm:p-10 shadow-2xl shadow-black/80 text-center relative overflow-hidden">
+      <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-96 h-48 bg-amber-500/15 blur-3xl pointer-events-none"></div>
+
+      <!-- Retro ASCII Banner (Desktop/Tablet) & Display Header -->
+      <div class="mb-4">
+        <span class="inline-block px-3 py-1 rounded-full text-xs font-mono-code uppercase tracking-widest bg-amber-500/10 text-amber-400 border border-amber-500/20 mb-3">
+          Text-RPG Visual Edition
+        </span>
+        <pre class="hidden sm:block text-[10px] md:text-xs leading-tight font-mono-code text-amber-400/90 select-none overflow-x-auto mx-auto w-fit drop-shadow-[0_0_8px_rgba(245,158,11,0.3)]">
+.----..-.  .-..---. .-. .-. .----. .-. .-. .----.
+| {}  }\ \/ /{_   _}| {_} |/  {}  \|  `| |{ {__  
+| .--'  }  {   | |  | { } |\      /| |\  |.-._} }
+`-'     `--'   `-'  `-' `-' `----' `-' `-'`----' 
+.----. .-. .-..-. .-. .---. .----..----. .-. .-. 
+| {}  \| { } ||  `| |/   __}| {_ /  {}  \|  `| | 
+|     /| {_} || |\  |\  {_ }| {__\      /| |\  | 
+`----' `-----'`-' `-' `---' `----'`----' `-' `-' </pre>
+        <h1 class="sm:hidden font-display text-3xl font-extrabold tracking-wider text-amber-400">
+          PYTHON DUNGEON
+        </h1>
+      </div>
+
+      <!-- Treasure Chest Illustration SVG -->
+      <div class="my-6 flex justify-center">
+        <div class="relative animate-float">
+          <div class="absolute inset-0 bg-amber-500/20 blur-xl rounded-full animate-torch"></div>
+          <svg class="w-32 h-28 relative z-10" viewBox="0 0 140 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Chest Shadow -->
+            <ellipse cx="70" cy="108" rx="52" ry="7" fill="rgba(0,0,0,0.6)" />
+            <!-- Chest Base -->
+            <rect x="24" y="54" width="92" height="48" rx="6" fill="#452715" stroke="#1f1108" stroke-width="3" />
+            <!-- Wood Planks -->
+            <line x1="24" y1="70" x2="116" y2="70" stroke="#2b170b" stroke-width="2.5" />
+            <line x1="24" y1="86" x2="116" y2="86" stroke="#2b170b" stroke-width="2.5" />
+            <!-- Chest Lid -->
+            <path d="M22 54C22 34 36 22 70 22C104 22 118 34 118 54H22Z" fill="#5c341c" stroke="#1f1108" stroke-width="3" />
+            <!-- Iron/Gold Bands -->
+            <rect x="34" y="24" width="8" height="78" rx="2" fill="#d97706" stroke="#78350f" stroke-width="1.5" />
+            <rect x="98" y="24" width="8" height="78" rx="2" fill="#d97706" stroke="#78350f" stroke-width="1.5" />
+            <!-- Center Lock Plate -->
+            <rect x="60" y="45" width="20" height="24" rx="4" fill="#f59e0b" stroke="#78350f" stroke-width="2" />
+            <circle cx="70" cy="54" r="3" fill="#1f1108" />
+            <path d="M68.5 55L67.5 62H72.5L71.5 55H68.5Z" fill="#1f1108" />
+            <!-- Glowing Seam -->
+            <line x1="25" y1="54" x2="115" y2="54" stroke="#fcd34d" stroke-width="1.5" stroke-opacity="0.7" />
+          </svg>
+        </div>
+      </div>
+
+      <p class="text-sm sm:text-base text-gray-300 max-w-lg mx-auto mb-7 leading-relaxed">
+        Descend into the damp, torchlit depths. Survive <span class="text-amber-400 font-semibold">10 perilous chambers</span>, scavenge blades and elixirs, and defeat <span class="text-rose-400 font-semibold">Kefka</span> upon his throne.
+      </p>
+
+      <button id="start-btn" class="w-full sm:w-auto px-8 py-3.5 rounded-xl font-display font-bold text-base tracking-wider uppercase bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-gray-950 shadow-lg shadow-amber-600/25 transition transform active:scale-95 cursor-pointer">
+        Start Expedition
+      </button>
+    </div>
+  </div>
+
+  <!-- MAIN GAME CONTAINER -->
+  <div class="max-w-6xl mx-auto px-4 py-5 sm:py-7 flex flex-col gap-5">
+
+    <!-- TOP BAR: DUNGEON PROGRESS & QUICK STATS -->
+    <header class="rounded-2xl border border-[#262b38] bg-[#12141b]/90 backdrop-blur p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-lg">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 animate-torch">
+          <!-- Torch Icon -->
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c.5 2.5 3 4 3 7a3 3 0 11-6 0c0-1.5.8-2.8 1.5-4 .2 1.2 1 2 1.5 2 0-1.8-.5-3.5 0-5z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 13h4l-1 8h-2l-1-8z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-display text-lg sm:text-xl font-bold tracking-wide text-amber-400">PYTHON DUNGEON</h1>
+          <p id="stage-subtitle" class="text-xs text-gray-400 font-mono-code">Entrance Chamber • Prepare yourself</p>
+        </div>
+      </div>
+
+      <!-- 10-Room Progress Stepper -->
+      <div class="w-full md:w-auto flex flex-col gap-1.5">
+        <div class="flex items-center justify-between text-[11px] font-mono-code text-gray-400">
+          <span>DUNGEON DEPTH</span>
+          <span id="room-counter-text" class="text-amber-300 font-semibold">Entrance (0 / 10)</span>
+        </div>
+        <div id="room-progress-dots" class="flex items-center gap-1.5 flex-wrap">
+          <!-- Populated by JS: 10 room nodes + Boss Crown -->
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN GRID: LEFT HERO/INVENTORY + RIGHT SCENE/COMBAT/LOG -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- LEFT COLUMN (5 cols): HERO VITALS & INVENTORY -->
+      <section class="lg:col-span-5 flex flex-col gap-5">
+
+        <!-- HERO STATUS CARD -->
+        <div id="hero-card" class="rounded-2xl border border-[#262b38] bg-[#12141b] p-5 shadow-xl">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 font-mono-code text-xs font-bold">
+                LVL <span id="stat-lvl">1</span>
+              </span>
+              <h2 class="font-display font-bold text-base text-gray-100">Dungeon Explorer</h2>
+            </div>
+            <div class="text-xs font-mono-code text-gray-400">
+              ATK: <span id="stat-total-dmg" class="text-amber-300 font-bold">8</span> + 1d6
+            </div>
+          </div>
+
+          <!-- Health Bar -->
+          <div class="mb-3.5">
+            <div class="flex justify-between text-xs font-mono-code mb-1">
+              <span class="text-rose-400 font-semibold">HEALTH</span>
+              <span class="text-gray-200"><span id="stat-hp">10</span> / <span id="stat-max-hp">10</span></span>
+            </div>
+            <div class="w-full h-3 rounded-full bg-gray-900 border border-gray-800 overflow-hidden">
+              <div id="hp-bar" class="h-full bg-gradient-to-r from-red-700 to-rose-500 transition-all duration-300 rounded-full" style="width: 100%"></div>
+            </div>
+          </div>
+
+          <!-- XP Bar -->
+          <div class="mb-4">
+            <div class="flex justify-between text-xs font-mono-code mb-1">
+              <span class="text-sky-400 font-semibold">EXPERIENCE</span>
+              <span class="text-gray-200"><span id="stat-xp">1</span> / <span id="stat-xp-up">10</span> XP</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-gray-900 border border-gray-800 overflow-hidden">
+              <div id="xp-bar" class="h-full bg-gradient-to-r from-blue-600 to-sky-400 transition-all duration-300 rounded-full" style="width: 10%"></div>
+            </div>
+          </div>
+
+          <!-- Core Attributes & Equipped Weapon -->
+          <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-gray-800/80">
+            <div class="rounded-xl bg-[#181b24] border border-gray-800 p-3">
+              <div class="text-[11px] font-mono-code text-gray-400 uppercase">Strength</div>
+              <div class="text-lg font-bold text-gray-100 mt-0.5"><span id="stat-str">5</span> <span class="text-xs font-normal text-gray-400">base</span></div>
+            </div>
+            <div class="rounded-xl bg-[#181b24] border border-amber-500/25 p-3">
+              <div class="text-[11px] font-mono-code text-amber-400/90 uppercase">Equipped</div>
+              <div id="equipped-name" class="text-sm font-bold text-amber-300 truncate mt-0.5">Bare Knuckles</div>
+              <div id="equipped-meta" class="text-[11px] font-mono-code text-gray-400">Pwr 3 • Dur 999</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE INVENTORY & SATCHEL -->
+        <div class="rounded-2xl border border-[#262b38] bg-[#12141b] p-5 shadow-xl">
+          <div class="flex items-center justify-between mb-3.5">
+            <h3 class="font-display font-bold text-sm uppercase tracking-wider text-gray-200 flex items-center gap-2">
+              <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+              </svg>
+              Inventory & Satchel
+            </h3>
+            <span class="text-[11px] font-mono-code text-gray-400">Click to equip or drink</span>
+          </div>
+
+          <!-- Weapon Slots -->
+          <div class="mb-4">
+            <div class="text-[11px] font-mono-code text-gray-400 uppercase mb-2">Weapon Slots (2)</div>
+            <div id="weapon-slots-container" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+
+          <!-- Potion Slots -->
+          <div>
+            <div class="text-[11px] font-mono-code text-gray-400 uppercase mb-2">Potion Belt (3)</div>
+            <div id="potion-slots-container" class="flex flex-col gap-2">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN (7 cols): ROOM VIEWPORT, ACTIONS & COMBAT LOG -->
+      <section class="lg:col-span-7 flex flex-col gap-5">
+
+        <!-- ROOM SCENE & ENCOUNTER VIEWPORT -->
+        <div id="scene-card" class="rounded-2xl border border-[#262b38] bg-[#12141b] overflow-hidden shadow-xl">
+          <!-- Atmospheric Visual Banner -->
+          <div id="scene-banner" class="relative h-52 sm:h-60 bg-gradient-to-b from-[#1a1d29] to-[#12141b] border-b border-gray-800/80 flex flex-col items-center justify-center p-6 text-center overflow-hidden">
+            <div id="scene-glow" class="absolute inset-0 bg-amber-500/5 pointer-events-none transition-colors duration-500"></div>
+
+            <!-- Dynamic Room SVG Art -->
+            <div id="scene-art" class="relative z-10 mb-3 transition-transform duration-300">
+              <!-- Rendered dynamically -->
+            </div>
+
+            <!-- Room Badge -->
+            <span id="room-type-badge" class="relative z-10 px-3 py-1 rounded-full text-xs font-mono-code uppercase tracking-wider bg-gray-900/90 border border-gray-700 text-amber-300">
+              Room 1 • The Entrance
+            </span>
+
+            <!-- Enemy Health Bar Overlay (Visible when Monster or Kefka is active) -->
+            <div id="enemy-hud" class="hidden relative z-10 w-full max-w-md mt-3 bg-gray-950/85 border border-rose-500/40 rounded-xl px-4 py-2.5 backdrop-blur-sm">
+              <div class="flex justify-between items-center text-xs font-mono-code mb-1">
+                <span id="enemy-name" class="font-bold text-rose-400 uppercase tracking-wider">Dungeon Monster</span>
+                <span class="text-gray-200"><span id="enemy-hp">10</span> / <span id="enemy-max-hp">10</span> HP</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-gray-900 overflow-hidden">
+                <div id="enemy-hp-bar" class="h-full bg-gradient-to-r from-rose-700 to-red-500 transition-all duration-300 rounded-full" style="width: 100%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Narrative Description & Action Controls -->
+          <div class="p-5 sm:p-6">
+            <p id="room-narrative" class="text-sm sm:text-base text-gray-200 leading-relaxed whitespace-pre-line mb-6 min-h-[5.5rem]">
+              You have entered a dark, wet, and empty dungeon...
+            </p>
+
+            <!-- Action Buttons -->
+            <div id="action-buttons" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button id="btn-attack" class="p-3.5 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 bg-rose-600 hover:bg-rose-500 disabled:bg-gray-800 disabled:text-gray-500 disabled:cursor-not-allowed text-white shadow-lg shadow-rose-900/20 transition active:scale-98 cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2" />
+                </svg>
+                <span id="btn-attack-label">Attack Enemy</span>
+              </button>
+
+              <button id="btn-advance" class="p-3.5 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 bg-amber-600 hover:bg-amber-500 disabled:bg-gray-800 disabled:text-gray-500 disabled:cursor-not-allowed text-gray-950 shadow-lg shadow-amber-900/20 transition active:scale-98 cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 5l7 7-7 7" />
+                </svg>
+                <span id="btn-advance-label">Enter Next Room</span>
+              </button>
+            </div>
+
+            <!-- Flee Attempt Counter Hint -->
+            <div id="flee-status-bar" class="hidden mt-3 text-center text-xs font-mono-code text-amber-400/90">
+              Flee attempts this encounter: <span id="flee-count">0</span> / 3 (50% chance)
+            </div>
+          </div>
+        </div>
+
+        <!-- CHRONICLE / COMBAT LOG -->
+        <div class="rounded-2xl border border-[#262b38] bg-[#0e1016] p-4 sm:p-5 shadow-xl flex flex-col">
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="text-xs font-mono-code uppercase tracking-wider text-gray-400 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+              Dungeon Chronicle
+            </span>
+            <button id="btn-clear-log" class="text-[11px] font-mono-code text-gray-500 hover:text-gray-300 transition cursor-pointer">
+              Clear Log
+            </button>
+          </div>
+          <div id="combat-log" class="font-mono-code text-xs space-y-1.5 max-h-56 overflow-y-auto pr-1 text-gray-300">
+            <!-- Log entries injected here -->
+          </div>
+        </div>
+
+      </section>
+    </main>
+  </div>
+
+  <!-- FOUND WEAPON MODAL -->
+  <div id="weapon-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="max-w-md w-full rounded-2xl border border-amber-500/40 bg-[#141720] p-6 shadow-2xl">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4" />
+          </svg>
+        </div>
+        <div>
+          <span class="text-[11px] font-mono-code uppercase tracking-wider text-amber-400">Weapon Discovered</span>
+          <h3 id="modal-weapon-name" class="font-display text-lg font-bold text-white">Wooden Sword</h3>
+        </div>
+      </div>
+
+      <div class="rounded-xl bg-[#0e1016] border border-gray-800 p-3.5 mb-4 flex justify-between text-xs font-mono-code">
+        <div>
+          <span class="text-gray-400 block">WEAPON POWER</span>
+          <span id="modal-weapon-power" class="text-amber-300 font-bold text-sm">+5 ATK</span>
+        </div>
+        <div class="text-right">
+          <span class="text-gray-400 block">DURABILITY</span>
+          <span id="modal-weapon-durability" class="text-sky-300 font-bold text-sm">3 Hits</span>
+        </div>
+      </div>
+
+      <p id="modal-weapon-prompt" class="text-xs text-gray-300 mb-4 leading-relaxed">
+        Do you want to keep this weapon in your inventory?
+      </p>
+
+      <div id="modal-weapon-actions" class="flex flex-col gap-2">
+        <!-- Buttons injected dynamically depending on free slots vs full slots -->
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME OVER / VICTORY MODAL -->
+  <div id="endgame-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md">
+    <div id="endgame-card" class="max-w-md w-full rounded-2xl border border-rose-500/40 bg-[#13151e] p-7 text-center shadow-2xl">
+      <div id="endgame-icon" class="mx-auto w-16 h-16 rounded-2xl flex items-center justify-center mb-4 bg-rose-500/15 border border-rose-500/30 text-rose-400">
+        <!-- Icon injected dynamically -->
+      </div>
+      <h2 id="endgame-title" class="font-display text-2xl font-extrabold text-rose-400 mb-2">YOU HAVE DIED</h2>
+      <p id="endgame-desc" class="text-sm text-gray-300 leading-relaxed mb-6">
+        The shadows of Python's Dungeon claim another soul.
+      </p>
+
+      <div class="grid grid-cols-3 gap-2 rounded-xl bg-[#0c0e13] border border-gray-800 p-3 mb-6 text-xs font-mono-code">
+        <div>
+          <span class="text-gray-500 block">LEVEL</span>
+          <span id="end-stat-lvl" class="text-amber-300 font-bold">1</span>
+        </div>
+        <div>
+          <span class="text-gray-500 block">ROOMS</span>
+          <span id="end-stat-rooms" class="text-gray-200 font-bold">0/10</span>
+        </div>
+        <div>
+          <span class="text-gray-500 block">STRENGTH</span>
+          <span id="end-stat-str" class="text-rose-300 font-bold">5</span>
+        </div>
+      </div>
+
+      <button id="btn-play-again" class="w-full py-3.5 rounded-xl font-display font-bold text-sm uppercase tracking-wider bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-gray-950 shadow-lg transition cursor-pointer">
+        Play Again
+      </button>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * PYTHON DUNGEON — GAME ENGINE & UI CONTROLLER
+     * Implements the exact mechanics from the Python source code:
+     * - dice_roll(start, sides)
+     * - Hero progression & lvl_up()
+     * - Weapon durability, breakage fallback to Bare Knuckles, 2 weapon slots
+     * - 3 potion slots with max/half health and XP scaling
+     * - Intro room (Room 1), 10 randomized rooms (Rooms 2–4), and Final Boss Kefka (Room 5)
+     */
+
+    function diceRoll(start, sides) {
+      return Math.floor(Math.random() * (sides - start + 1)) + start;
+    }
+
+    const WEAPON_TEMPLATES = {
+      empty: { Name: "Empty" },
+      bareKnuckles: { Name: "Bare Knuckles", weaponPower: 3, weaponDurability: 999 },
+      woodWeapon: { Name: "Wooden Sword", weaponPower: 5, weaponDurability: 3 },
+      bronzeWeapon: { Name: "Bronze Sword", weaponPower: 7, weaponDurability: 5 },
+      excalibur: { Name: "Excalibur Sword", weaponPower: 15, weaponDurability: 100 }
+    };
+
+    // Mutable Game State
+    const state = {
+      xp: 1,
+      heroLvl: 1,
+      strength: 5,
+      maxHealth: 10,
+      health: 10,
+      xpUp: 10,
+      monster: false,
+      monsterHealth: 10,
+      monsterMaxHealth: 10,
+      finalMonster: false,
+      finalMonsterHealth: 50,
+      finalMonsterMaxHealth: 50,
+      runAttempts: 0,
+      roomCount: 0, // 0 = Intro Room, 1..10 = Dungeon Rooms, 11 = Boss Room
+      inBossRoom: false,
+      gameOver: false,
+      currentWeapon: null,
+      inventorySlots: {}
+    };
+
+    function getTotalDamage() {
+      return state.strength + state.currentWeapon.weaponPower;
+    }
+
+    function resetGameState() {
+      state.xp = 1;
+      state.heroLvl = 1;
+      state.strength = 5;
+      state.maxHealth = 10;
+      state.health = 10;
+      state.xpUp = 10;
+      state.monster = false;
+      state.monsterHealth = 10;
+      state.monsterMaxHealth = 10;
+      state.finalMonster = false;
+      state.finalMonsterHealth = 50;
+      state.finalMonsterMaxHealth = 50;
+      state.runAttempts = 0;
+      state.roomCount = 0;
+      state.inBossRoom = false;
+      state.gameOver = false;
+
+      state.currentWeapon = WEAPON_TEMPLATES.bareKnuckles;
+      state.inventorySlots = {
+        slotWeapon1: { ...WEAPON_TEMPLATES.empty },
+        slotWeapon2: { ...WEAPON_TEMPLATES.empty },
+        slotPotion1: { Name: "Maximum health potion", healthRestored: state.maxHealth, Quantity: 0 },
+        slotPotion2: { Name: "Medium health potion", healthRestored: Math.floor(state.maxHealth / 2), Quantity: 0 },
+        slotPotion3: { Name: "Medium experience potion", experienceGained: Math.floor(state.xpUp / 2), Quantity: 0 }
+      };
+
+      document.getElementById("combat-log").innerHTML = "";
+      document.getElementById("endgame-modal").classList.add("hidden");
+      document.getElementById("weapon-modal").classList.add("hidden");
+    }
+
+    function addLog(message, type = "normal") {
+      const logContainer = document.getElementById("combat-log");
+      const entry = document.createElement("div");
+      const colors = {
+        normal: "text-gray-300",
+        combat: "text-rose-300",
+        loot: "text-amber-300",
+        level: "text-sky-300 font-semibold",
+        system: "text-gray-400 italic",
+        heal: "text-emerald-300"
+      };
+      entry.className = `leading-relaxed border-l-2 pl-2.5 py-0.5 ${
+        type === "combat" ? "border-rose-500/60" :
+        type === "loot" ? "border-amber-500/60" :
+        type === "level" ? "border-sky-400" :
+        type === "heal" ? "border-emerald-500/60" : "border-gray-700"
+      } ${colors[type] || colors.normal}`;
+      entry.textContent = message;
+      logContainer.appendChild(entry);
+      logContainer.scrollTop = logContainer.scrollHeight;
+    }
+
+    function triggerHitEffect(elementId) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      el.classList.remove("animate-hit");
+      void el.offsetWidth; // trigger reflow
+      el.classList.add("animate-hit");
+    }
+
+    // Mirrors Python's lvl_up()
+    function checkLevelUp() {
+      while (state.xp >= state.xpUp) {
+        state.xp -= state.xpUp;
+        state.heroLvl += 1;
+        state.strength += 2;
+        state.maxHealth += 5;
+        state.health = state.maxHealth;
+
+        const xpToLvl = state.xpUp - state.xp;
+        const halfPotion = Math.floor(state.maxHealth / 2);
+        const halfXp = Math.floor(state.xpUp / 2);
+
+        state.inventorySlots.slotPotion1.healthRestored = state.maxHealth;
+        state.inventorySlots.slotPotion2.healthRestored = halfPotion;
+        state.inventorySlots.slotPotion3.experienceGained = halfXp;
+
+        addLog(
+          `LEVEL UP! You reached Level ${state.heroLvl}! Strength is now ${state.strength}, Max Health is ${state.maxHealth}. (${xpToLvl} XP to next level)`,
+          "level"
+        );
+      }
+    }
+
+    // Mirrors Python's tool_durability()
+    function applyToolDurability() {
+      if (state.currentWeapon === WEAPON_TEMPLATES.bareKnuckles) return;
+
+      state.currentWeapon.weaponDurability -= 1;
+      if (state.currentWeapon.weaponDurability <= 0) {
+        const brokenName = state.currentWeapon.Name;
+        for (const slot of ["slotWeapon1", "slotWeapon2"]) {
+          if (state.inventorySlots[slot] === state.currentWeapon) {
+            state.inventorySlots[slot] = { ...WEAPON_TEMPLATES.empty };
+            break;
+          }
+        }
+        state.currentWeapon = WEAPON_TEMPLATES.bareKnuckles;
+        addLog(`Your ${brokenName} shattered! Now it's you and your bare hands.`, "combat");
+      }
+    }
+
+    // Mirrors Python's hero_attack() & monster_attack()
+    function heroAttackRoll(baseDamage, defenderArmour = 0) {
+      const roll = diceRoll(1, 6);
+      return Math.max(0, baseDamage + roll - defenderArmour);
+    }
+
+    function monsterAttackRoll(attackPower, defenderArmour = 0) {
+      const result = (attackPower + diceRoll(1, 4)) - defenderArmour;
+      return Math.max(0, result);
+    }
+
+    // Mirrors Python's randomized_weapon()
+    function rollRandomWeapon() {
+      const roll = diceRoll(1, 100);
+      if (roll <= 60) return { ...WEAPON_TEMPLATES.woodWeapon };
+      if (roll <= 93) return { ...WEAPON_TEMPLATES.bronzeWeapon };
+      return { ...WEAPON_TEMPLATES.excalibur };
+    }
+
+    // Mirrors Python's randomized_potion()
+    function awardRandomPotion() {
+      const randomPotion = diceRoll(1, 3);
+      const randomQuantity = diceRoll(1, 100);
+      let slotUsed = "";
+      let potObtained = 0;
+
+      if (randomPotion === 1) {
+        slotUsed = "slotPotion1";
+        potObtained = randomQuantity <= 60 ? 2 : randomQuantity <= 75 ? 5 : 10;
+      } else if (randomPotion === 2) {
+        slotUsed = "slotPotion2";
+        potObtained = randomQuantity <= 60 ? 4 : randomQuantity <= 75 ? 7 : 15;
+      } else {
+        slotUsed = "slotPotion3";
+        potObtained = randomQuantity <= 60 ? 2 : randomQuantity <= 75 ? 5 : 10;
+      }
+
+      state.inventorySlots[slotUsed].Quantity += potObtained;
+      const potionObj = state.inventorySlots[slotUsed];
+      addLog(
+        `You obtained ${potObtained}x ${potionObj.Name}! (Total: ${potionObj.Quantity})`,
+        "loot"
+      );
+    }
+
+    // Modal prompt for found weapons (mirrors offer_weapon)
+    function openWeaponModal(foundWeapon) {
+      const modal = document.getElementById("weapon-modal");
+      document.getElementById("modal-weapon-name").textContent = foundWeapon.Name;
+      document.getElementById("modal-weapon-power").textContent = `+${foundWeapon.weaponPower} ATK`;
+      document.getElementById("modal-weapon-durability").textContent = `${foundWeapon.weaponDurability} Hits`;
+
+      const actionsEl = document.getElementById("modal-weapon-actions");
+      const promptEl = document.getElementById("modal-weapon-prompt");
+      actionsEl.innerHTML = "";
+
+      let freeSlot = null;
+      for (const slot of ["slotWeapon1", "slotWeapon2"]) {
+        if (state.inventorySlots[slot].Name === "Empty") {
+          freeSlot = slot;
+          break;
+        }
+      }
+
+      if (freeSlot) {
+        const slotNum = freeSlot.slice(-1);
+        promptEl.textContent = `Weapon Slot ${slotNum} is available. Do you want to keep the ${foundWeapon.Name}?`;
+
+        const keepBtn = document.createElement("button");
+        keepBtn.className = "w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-gray-950 font-semibold text-xs uppercase tracking-wider transition cursor-pointer";
+        keepBtn.textContent = `Keep & Equip in Slot ${slotNum}`;
+        keepBtn.onclick = () => {
+          state.inventorySlots[freeSlot] = { ...foundWeapon };
+          state.currentWeapon = state.inventorySlots[freeSlot];
+          addLog(`${foundWeapon.Name} added to Weapon Slot ${slotNum} and equipped!`, "loot");
+          modal.classList.add("hidden");
+          renderAll();
+        };
+
+        const keepOnlyBtn = document.createElement("button");
+        keepOnlyBtn.className = "w-full py-2.5 px-4 rounded-xl bg-[#1e2230] hover:bg-[#272c3d] text-amber-300 border border-amber-500/30 font-semibold text-xs uppercase tracking-wider transition cursor-pointer";
+        keepOnlyBtn.textContent = `Store in Slot ${slotNum} (Keep Current Weapon)`;
+        keepOnlyBtn.onclick = () => {
+          state.inventorySlots[freeSlot] = { ...foundWeapon };
+          addLog(`${foundWeapon.Name} has been added to Weapon Slot ${slotNum}.`, "loot");
+          modal.classList.add("hidden");
+          renderAll();
+        };
+
+        const leaveBtn = document.createElement("button");
+        leaveBtn.className = "w-full py-2 px-4 rounded-xl bg-transparent hover:bg-gray-800/70 text-gray-400 text-xs transition cursor-pointer";
+        leaveBtn.textContent = `Leave the ${foundWeapon.Name} behind`;
+        leaveBtn.onclick = () => {
+          addLog(`You leave the ${foundWeapon.Name} where it was.`, "system");
+          modal.classList.add("hidden");
+        };
+
+        actionsEl.append(keepBtn, keepOnlyBtn, leaveBtn);
+      } else {
+        promptEl.textContent = "Both weapon slots are full. Choose a slot to swap or leave the weapon behind:";
+
+        ["slotWeapon1", "slotWeapon2"].forEach((slotKey, idx) => {
+          const existing = state.inventorySlots[slotKey];
+          const swapBtn = document.createElement("button");
+          swapBtn.className = "w-full py-2.5 px-4 rounded-xl bg-[#1c202d] hover:bg-[#262b3b] border border-amber-500/30 text-left text-xs text-gray-200 transition cursor-pointer";
+          swapBtn.innerHTML = `<span class="font-bold text-amber-400">Swap Slot ${idx + 1}:</span> Replace ${existing.Name} (Pwr ${existing.weaponPower}, Dur ${existing.weaponDurability})`;
+          swapBtn.onclick = () => {
+            const wasEquipped = state.currentWeapon === existing;
+            state.inventorySlots[slotKey] = { ...foundWeapon };
+            if (wasEquipped) {
+              state.currentWeapon = state.inventorySlots[slotKey];
+            }
+            addLog(`You dropped ${existing.Name} and took ${foundWeapon.Name} in Slot ${idx + 1}.`, "loot");
+            modal.classList.add("hidden");
+            renderAll();
+          };
+          actionsEl.appendChild(swapBtn);
+        });
+
+        const leaveBtn = document.createElement("button");
+        leaveBtn.className = "w-full py-2 px-4 rounded-xl bg-transparent hover:bg-gray-800/70 text-gray-400 text-xs transition cursor-pointer";
+        leaveBtn.textContent = `Leave the ${foundWeapon.Name} where it was`;
+        leaveBtn.onclick = () => {
+          addLog(`You leave the ${foundWeapon.Name} where it was.`, "system");
+          modal.classList.add("hidden");
+        };
+        actionsEl.appendChild(leaveBtn);
+      }
+
+      modal.classList.remove("hidden");
+    }
+
+    // Room SVG Illustrations
+    function getRoomArtSVG(type) {
+      if (type === "intro") {
+        return `<svg class="w-20 h-20 text-amber-400/90" viewBox="0 0 80 80" fill="none">
+          <path d="M16 68V34C16 20.7 26.7 10 40 10C53.3 10 64 20.7 64 34V68" stroke="currentColor" stroke-width="3" />
+          <path d="M26 68V36C26 28.3 32.3 22 40 22C47.7 22 54 28.3 54 36V68" stroke="#6b7280" stroke-width="2" stroke-dasharray="4 3" />
+          <circle cx="40" cy="44" r="5" stroke="#f59e0b" stroke-width="2" />
+          <path d="M40 49V58M35 53H45" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" />
+        </svg>`;
+      }
+      if (type === "monster") {
+        return `<svg class="w-20 h-20 text-rose-500 animate-float" viewBox="0 0 80 80" fill="none">
+          <path d="M22 24L14 12M58 24L66 12" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round" />
+          <rect x="20" y="22" width="40" height="38" rx="12" fill="#2a1218" stroke="currentColor" stroke-width="3" />
+          <circle cx="32" cy="38" r="4" fill="#fbbf24" />
+          <circle cx="48" cy="38" r="4" fill="#fbbf24" />
+          <path d="M28 50L34 46L40 50L46 46L52 50" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>`;
+      }
+      if (type === "empty") {
+        return `<svg class="w-20 h-20 text-slate-400" viewBox="0 0 80 80" fill="none">
+          <ellipse cx="40" cy="60" rx="22" ry="6" fill="#7f1d1d" fill-opacity="0.45" />
+          <path d="M40 18C43 26 48 30 48 37C48 41.4 44.4 45 40 45C35.6 45 32 41.4 32 37C32 33 34 30 36 27C36.5 30 38.5 31.5 40 31.5C40 26.5 38.5 22 40 18Z" fill="#f59e0b" />
+          <rect x="37" y="45" width="6" height="14" rx="1" fill="#78350f" />
+        </svg>`;
+      }
+      if (type === "item") {
+        return `<svg class="w-20 h-20 text-amber-400 animate-float" viewBox="0 0 80 80" fill="none">
+          <rect x="18" y="34" width="44" height="28" rx="5" fill="#452715" stroke="currentColor" stroke-width="2.5" />
+          <path d="M18 36C18 25 27 18 40 18C53 18 62 25 62 36H18Z" fill="#5c341c" stroke="currentColor" stroke-width="2.5" />
+          <rect x="35" y="31" width="10" height="12" rx="2" fill="#fbbf24" />
+          <path d="M40 8V13M22 14L25 17M58 14L55 17" stroke="#fde68a" stroke-width="2" stroke-linecap="round" />
+        </svg>`;
+      }
+      // Kefka Boss Throne
+      return `<svg class="w-22 h-22 text-purple-400 animate-float" viewBox="0 0 84 84" fill="none">
+        <path d="M20 26L28 14L36 24L42 12L48 24L56 14L64 26H20Z" fill="#f59e0b" stroke="#b45309" stroke-width="2" />
+        <path d="M22 30C22 26 62 26 62 30L56 66H28L22 30Z" fill="#2e1065" stroke="#c084fc" stroke-width="2.5" />
+        <circle cx="35" cy="40" r="3.5" fill="#f43f5e" />
+        <circle cx="49" cy="40" r="3.5" fill="#f43f5e" />
+        <path d="M33 52C37 56 47 56 51 52" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round" />
+      </svg>`;
+    }
+
+    // Mirrors Python's describe_room(room_number)
+    function enterRoom(roomNumber) {
+      const variRoom1 = diceRoll(1, 2);
+      const variRoom = diceRoll(1, 3);
+      const narrativeEl = document.getElementById("room-narrative");
+      const badgeEl = document.getElementById("room-type-badge");
+      const artEl = document.getElementById("scene-art");
+      const glowEl = document.getElementById("scene-glow");
+
+      state.runAttempts = 0;
+
+      if (roomNumber === 1) {
+        state.monster = false;
+        state.finalMonster = false;
+        badgeEl.textContent = "Room 0 • The Forgotten Entrance";
+        artEl.innerHTML = getRoomArtSVG("intro");
+        glowEl.className = "absolute inset-0 bg-amber-500/5 pointer-events-none";
+
+        if (variRoom1 === 1) {
+          narrativeEl.textContent =
+            "You have entered a dark, wet, and empty dungeon. You see a human carcass chained to a brick wall.\n" +
+            "The door you came from has now disappeared. You hear a whisper: \"To escape you must survive all rooms within Python's dungeons. We wish you the worst of luck...\"";
+        } else {
+          narrativeEl.textContent =
+            "Darkness surrounds you as you step into a cold dungeon.\n" +
+            "The stench of decay fills the air. A human carcass hangs lifelessly from chains bolted into the brick wall.\n" +
+            "You instinctively turn back, but the entrance is gone. There is no way out.\n" +
+            "A faint whisper creeps into your ears: \"There is only one way to escape. Survive every room in the dungeons of Python.\"";
+        }
+        addLog("You step into the entrance of Python's Dungeon.", "system");
+      } else if (roomNumber === 2) {
+        state.monster = true;
+        state.monsterHealth = 10;
+        state.monsterMaxHealth = 10;
+        badgeEl.textContent = `Chamber ${state.roomCount}/10 • Monster Ambush`;
+        artEl.innerHTML = getRoomArtSVG("monster");
+        glowEl.className = "absolute inset-0 bg-rose-600/10 pointer-events-none";
+
+        if (variRoom === 1) {
+          narrativeEl.textContent = "As you step foot into the room, a monster jumps at you!";
+        } else if (variRoom === 2) {
+          narrativeEl.textContent = "The creak of the tarnished door alerts a monster to your presence!";
+        } else {
+          narrativeEl.textContent = "A terrifying beast suddenly lunges at you!";
+        }
+        addLog(`Chamber ${state.roomCount}: A hostile monster (10 HP) attacks!`, "combat");
+      } else if (roomNumber === 3) {
+        state.monster = false;
+        badgeEl.textContent = `Chamber ${state.roomCount}/10 • Quiet Sanctuary`;
+        artEl.innerHTML = getRoomArtSVG("empty");
+        glowEl.className = "absolute inset-0 bg-slate-500/5 pointer-events-none";
+
+        if (variRoom === 1) {
+          narrativeEl.textContent =
+            "You enter the room and see nothing but blood covering the floor and walls.\n" +
+            "The room is otherwise empty. Take this as an opportunity to heal before heading to the next room.";
+        } else if (variRoom === 2) {
+          narrativeEl.textContent =
+            "The door creaks as you open it; as you peek past the door you are greeted with an overwhelming smell.\n" +
+            "The room is empty, but you may not want to stay long.";
+        } else {
+          narrativeEl.textContent = "A silent darkness envelops you. You're alone, for now...";
+        }
+        addLog(`Chamber ${state.roomCount}: The room is empty. A brief moment to catch your breath.`, "system");
+      } else if (roomNumber === 4) {
+        state.monster = false;
+        badgeEl.textContent = `Chamber ${state.roomCount}/10 • Hidden Spoils`;
+        artEl.innerHTML = getRoomArtSVG("item");
+        glowEl.className = "absolute inset-0 bg-amber-500/10 pointer-events-none";
+
+        if (variRoom === 1) {
+          narrativeEl.textContent = "As you enter the room a shine catches your attention. You found a weapon beside a skeleton.";
+          addLog(`Chamber ${state.roomCount}: You discovered a weapon beside a skeleton!`, "loot");
+          openWeaponModal(rollRandomWeapon());
+        } else if (variRoom === 2) {
+          narrativeEl.textContent = "A faint glimmer catches your attention. You spot a small chest hidden in a dark corner.";
+          addLog(`Chamber ${state.roomCount}: You opened a small potion chest!`, "loot");
+          awardRandomPotion();
+        } else {
+          narrativeEl.textContent = "Among the darkness, you notice a glimmer beside a long-forgotten cadaver. An item awaits.";
+          if (diceRoll(1, 2) === 1) {
+            addLog(`Chamber ${state.roomCount}: A glint of steel lies beside the cadaver!`, "loot");
+            openWeaponModal(rollRandomWeapon());
+          } else {
+            addLog(`Chamber ${state.roomCount}: Flasks shimmer beside the cadaver!`, "loot");
+            awardRandomPotion();
+          }
+        }
+      } else if (roomNumber === 5) {
+        state.monster = false;
+        state.finalMonster = true;
+        state.inBossRoom = true;
+        state.finalMonsterHealth = 50;
+        state.finalMonsterMaxHealth = 50;
+        badgeEl.textContent = "THRONE ROOM • FINAL BOSS";
+        artEl.innerHTML = getRoomArtSVG("boss");
+        glowEl.className = "absolute inset-0 bg-purple-600/15 pointer-events-none";
+
+        narrativeEl.textContent =
+          "The glistening doors groan as they open. Heaps of treasure speckle against the torches lining the walls.\n" +
+          "At the end of the throne room, a hoarse cackle emanates from a cloaked figure.\n" +
+          "Kefka: \"Many have stood where you stand, and you shall fall as they have!\"";
+        addLog("FINAL BOSS: Kefka (50 HP) blocks your escape!", "combat");
+      }
+
+      renderAll();
+    }
+
+    function handleDefeat(killerName) {
+      state.health = 0;
+      state.gameOver = true;
+      addLog(`You have died at the hands of ${killerName}. Game Over.`, "combat");
+      renderAll();
+
+      const modal = document.getElementById("endgame-modal");
+      const card = document.getElementById("endgame-card");
+      const icon = document.getElementById("endgame-icon");
+      const title = document.getElementById("endgame-title");
+      const desc = document.getElementById("endgame-desc");
+
+      card.className = "max-w-md w-full rounded-2xl border border-rose-500/40 bg-[#13151e] p-7 text-center shadow-2xl";
+      icon.className = "mx-auto w-16 h-16 rounded-2xl flex items-center justify-center mb-4 bg-rose-500/15 border border-rose-500/30 text-rose-400";
+      icon.innerHTML = `<svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M5.07 19h13.86c1.54 0 2.5-1.67 1.73-3L13.73 4c-.77-1.33-2.69-1.33-3.46 0L3.34 16c-.77 1.33.19 3 1.73 3z"/></svg>`;
+      title.className = "font-display text-2xl font-extrabold text-rose-400 mb-2";
+      title.textContent = "YOU HAVE DIED";
+      desc.textContent = `${killerName} struck the fatal blow. Your bones join those chained to the dungeon walls.`;
+
+      document.getElementById("end-stat-lvl").textContent = state.heroLvl;
+      document.getElementById("end-stat-rooms").textContent = `${state.roomCount}/10`;
+      document.getElementById("end-stat-str").textContent = state.strength;
+      modal.classList.remove("hidden");
+    }
+
+    function handleVictory() {
+      state.finalMonster = false;
+      state.gameOver = true;
+      addLog("You defeated Kefka! His reign of evil has been stopped, peace has returned to the land, and his riches are yours!", "level");
+      renderAll();
+
+      const modal = document.getElementById("endgame-modal");
+      const card = document.getElementById("endgame-card");
+      const icon = document.getElementById("endgame-icon");
+      const title = document.getElementById("endgame-title");
+      const desc = document.getElementById("endgame-desc");
+
+      card.className = "max-w-md w-full rounded-2xl border border-amber-500/50 bg-[#13151e] p-7 text-center shadow-2xl";
+      icon.className = "mx-auto w-16 h-16 rounded-2xl flex items-center justify-center mb-4 bg-amber-500/15 border border-amber-500/40 text-amber-400";
+      icon.innerHTML = `<svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3l3.5 7L12 4l3.5 6L19 3l-2 15H7L5 3z"/></svg>`;
+      title.className = "font-display text-2xl font-extrabold text-amber-400 mb-2";
+      title.textContent = "DUNGEON CONQUERED";
+      desc.textContent = "You defeated Kefka! His reign of evil has been stopped, peace has returned to the land, and his riches are yours!";
+
+      document.getElementById("end-stat-lvl").textContent = state.heroLvl;
+      document.getElementById("end-stat-rooms").textContent = "10/10 + Boss";
+      document.getElementById("end-stat-str").textContent = state.strength;
+      modal.classList.remove("hidden");
+    }
+
+    // Action 1: Attack
+    function performAttack() {
+      if (state.gameOver) return;
+
+      if (state.monster) {
+        const dmgDone = heroAttackRoll(getTotalDamage(), 0);
+        applyToolDurability();
+        state.monsterHealth = Math.max(0, state.monsterHealth - dmgDone);
+        triggerHitEffect("scene-art");
+        addLog(`You swing to deal ${dmgDone} damage!`, "combat");
+
+        if (state.monsterHealth > 0) {
+          const incoming = monsterAttackRoll(5, 0);
+          state.health -= incoming;
+          triggerHitEffect("hero-card");
+          if (state.health <= 0) {
+            handleDefeat("The Dungeon Monster");
+            return;
+          }
+          addLog(`The monster strikes back for ${incoming} damage! (HP: ${state.health}/${state.maxHealth})`, "combat");
+        } else {
+          state.monster = false;
+          state.xp += 5;
+          addLog("You defeated the monster and gained 5 XP!", "level");
+          checkLevelUp();
+          document.getElementById("room-narrative").textContent =
+            "The beast collapses into the dust. The chamber is safe—drink a potion if needed, or advance deeper.";
+        }
+        renderAll();
+      } else if (state.finalMonster) {
+        const dmgDone = heroAttackRoll(getTotalDamage(), 0);
+        applyToolDurability();
+        state.finalMonsterHealth = Math.max(0, state.finalMonsterHealth - dmgDone);
+        triggerHitEffect("scene-art");
+        addLog(`You strike Kefka for ${dmgDone} damage!`, "combat");
+
+        if (state.finalMonsterHealth > 0) {
+          // Matches Python: final_monster_damage = 5 + dice_roll(1, 4), then monster_attack(final_monster_damage, 0)
+          const bossBase = 5 + diceRoll(1, 4);
+          const incoming = monsterAttackRoll(bossBase, 0);
+          state.health -= incoming;
+          triggerHitEffect("hero-card");
+          if (state.health <= 0) {
+            handleDefeat("Kefka");
+            return;
+          }
+          addLog(`Kefka unleashes dark magic for ${incoming} damage! (HP: ${state.health}/${state.maxHealth})`, "combat");
+        } else {
+          handleVictory();
+          return;
+        }
+        renderAll();
+      } else {
+        addLog("There are no monsters to be found here...", "system");
+      }
+    }
+
+    // Action 2: Run or Enter Next Room
+    function performAdvanceOrRun() {
+      if (state.gameOver) return;
+
+      // Case A: Fighting regular monster -> attempt to flee
+      if (state.monster && !state.finalMonster) {
+        if (state.runAttempts >= 3) {
+          const incoming = monsterAttackRoll(5, 0);
+          state.health -= incoming;
+          triggerHitEffect("hero-card");
+          addLog("There's no way out! You have to fight!", "combat");
+          if (state.health <= 0) {
+            handleDefeat("The Dungeon Monster");
+            return;
+          }
+          addLog(`The monster attacked you for ${incoming} damage!`, "combat");
+        } else {
+          const roll = diceRoll(1, 2);
+          if (roll === 2) {
+            addLog("You slipped past the beast and got away safely!", "heal");
+            state.runAttempts = 0;
+            state.monster = false;
+            advanceToNextChamber();
+            return;
+          } else {
+            state.runAttempts += 1;
+            const incoming = monsterAttackRoll(5, 0);
+            state.health -= incoming;
+            triggerHitEffect("hero-card");
+            addLog(`Unable to run away! (Attempt ${state.runAttempts}/3)`, "combat");
+            if (state.health <= 0) {
+              handleDefeat("The Dungeon Monster");
+              return;
+            }
+            addLog(`The monster slashes you as you retreat for ${incoming} damage!`, "combat");
+          }
+        }
+        renderAll();
+        return;
+      }
+
+      // Case B: Fighting Kefka -> cannot flee
+      if (state.finalMonster) {
+        const bossBase = 5 + diceRoll(1, 4);
+        const incoming = monsterAttackRoll(bossBase, 0);
+        state.health -= incoming;
+        triggerHitEffect("hero-card");
+        addLog("There's no way out! Kefka seals the throne room doors!", "combat");
+        if (state.health <= 0) {
+          handleDefeat("Kefka");
+          return;
+        }
+        addLog(`Kefka blasts you for ${incoming} damage!`, "combat");
+        renderAll();
+        return;
+      }
+
+      // Case C: Safe room -> advance to next chamber
+      advanceToNextChamber();
+    }
+
+    function advanceToNextChamber() {
+      state.runAttempts = 0;
+      if (state.roomCount < 10) {
+        state.roomCount += 1;
+        enterRoom(diceRoll(2, 4));
+      } else if (!state.inBossRoom) {
+        enterRoom(5);
+      }
+    }
+
+    // Inventory interactions
+    function equipWeaponFromSlot(slotKey) {
+      const item = state.inventorySlots[slotKey];
+      if (!item || item.Name === "Empty") return;
+      state.currentWeapon = item;
+      addLog(`Equipped ${item.Name} (Power ${item.weaponPower}, Durability ${item.weaponDurability}).`, "system");
+      renderAll();
+    }
+
+    function discardWeaponFromSlot(slotKey) {
+      const item = state.inventorySlots[slotKey];
+      if (!item || item.Name === "Empty") return;
+      if (state.currentWeapon === item) {
+        state.currentWeapon = WEAPON_TEMPLATES.bareKnuckles;
+      }
+      addLog(`Discarded ${item.Name}.`, "system");
+      state.inventorySlots[slotKey] = { ...WEAPON_TEMPLATES.empty };
+      renderAll();
+    }
+
+    function drinkPotion(slotKey) {
+      if (state.gameOver) return;
+      const potion = state.inventorySlots[slotKey];
+      if (!potion || potion.Quantity <= 0) {
+        addLog("No potions left in that slot...", "system");
+        return;
+      }
+
+      if ("healthRestored" in potion) {
+        if (state.health >= state.maxHealth) {
+          addLog("Your health is already full.", "system");
+          return;
+        }
+        const prevHp = state.health;
+        state.health = Math.min(state.health + potion.healthRestored, state.maxHealth);
+        potion.Quantity -= 1;
+        addLog(`Drank ${potion.Name} (+${state.health - prevHp} HP). Health: ${state.health}/${state.maxHealth}.`, "heal");
+      } else if ("experienceGained" in potion) {
+        state.xp += potion.experienceGained;
+        potion.Quantity -= 1;
+        addLog(`Drank ${potion.Name} (+${potion.experienceGained} XP).`, "level");
+        checkLevelUp();
+      }
+      renderAll();
+    }
+
+    // Render all UI panels
+    function renderAll() {
+      // Hero Stats
+      document.getElementById("stat-lvl").textContent = state.heroLvl;
+      document.getElementById("stat-hp").textContent = state.health;
+      document.getElementById("stat-max-hp").textContent = state.maxHealth;
+      document.getElementById("stat-xp").textContent = state.xp;
+      document.getElementById("stat-xp-up").textContent = state.xpUp;
+      document.getElementById("stat-str").textContent = state.strength;
+      document.getElementById("stat-total-dmg").textContent = getTotalDamage();
+
+      const hpPct = Math.max(0, Math.min(100, (state.health / state.maxHealth) * 100));
+      const xpPct = Math.max(0, Math.min(100, (state.xp / state.xpUp) * 100));
+      document.getElementById("hp-bar").style.width = `${hpPct}%`;
+      document.getElementById("xp-bar").style.width = `${xpPct}%`;
+
+      document.getElementById("equipped-name").textContent = state.currentWeapon.Name;
+      document.getElementById("equipped-meta").textContent =
+        `Pwr ${state.currentWeapon.weaponPower} • Dur ${state.currentWeapon.weaponDurability}`;
+
+      // Room Counter & Progress Dots
+      const stageSub = document.getElementById("stage-subtitle");
+      const counterText = document.getElementById("room-counter-text");
+      if (state.inBossRoom) {
+        stageSub.textContent = "Throne of Kefka • Final Confrontation";
+        counterText.textContent = "Throne Room (BOSS)";
+      } else if (state.roomCount === 0) {
+        stageSub.textContent = "Entrance Chamber • Survive 10 Rooms";
+        counterText.textContent = "Entrance (0 / 10)";
+      } else {
+        stageSub.textContent = `Dungeon Depth • Chamber ${state.roomCount} of 10`;
+        counterText.textContent = `Chamber ${state.roomCount} / 10`;
+      }
+
+      const dotsContainer = document.getElementById("room-progress-dots");
+      dotsContainer.innerHTML = "";
+      for (let i = 1; i <= 10; i++) {
+        const dot = document.createElement("div");
+        const passed = state.roomCount > i || state.inBossRoom;
+        const current = state.roomCount === i && !state.inBossRoom;
+        dot.className = `h-2.5 w-5 sm:w-6 rounded-full transition-all ${
+          current ? "bg-amber-400 ring-2 ring-amber-400/40" :
+          passed ? "bg-amber-600/80" : "bg-gray-800"
+        }`;
+        dot.title = `Chamber ${i}`;
+        dotsContainer.appendChild(dot);
+      }
+      // Boss Crown Node
+      const bossDot = document.createElement("div");
+      bossDot.className = `px-2 py-0.5 rounded-full text-[10px] font-mono-code font-bold border ${
+        state.inBossRoom
+          ? "bg-purple-500/20 border-purple-400 text-purple-300"
+          : "bg-gray-900 border-gray-800 text-gray-500"
+      }`;
+      bossDot.textContent = "BOSS";
+      dotsContainer.appendChild(bossDot);
+
+      // Enemy HUD & Action Buttons
+      const enemyHud = document.getElementById("enemy-hud");
+      const btnAttack = document.getElementById("btn-attack");
+      const btnAttackLabel = document.getElementById("btn-attack-label");
+      const btnAdvance = document.getElementById("btn-advance");
+      const btnAdvanceLabel = document.getElementById("btn-advance-label");
+      const fleeBar = document.getElementById("flee-status-bar");
+
+      if (state.monster) {
+        enemyHud.classList.remove("hidden");
+        document.getElementById("enemy-name").textContent = "Dungeon Monster";
+        document.getElementById("enemy-hp").textContent = state.monsterHealth;
+        document.getElementById("enemy-max-hp").textContent = state.monsterMaxHealth;
+        document.getElementById("enemy-hp-bar").style.width =
+          `${(state.monsterHealth / state.monsterMaxHealth) * 100}%`;
+
+        btnAttack.disabled = false;
+        btnAttackLabel.textContent = "Attack Monster";
+        btnAdvanceLabel.textContent = state.runAttempts >= 3 ? "Trapped! (Cannot Flee)" : "Attempt to Run (50%)";
+        fleeBar.classList.remove("hidden");
+        document.getElementById("flee-count").textContent = state.runAttempts;
+      } else if (state.finalMonster) {
+        enemyHud.classList.remove("hidden");
+        document.getElementById("enemy-name").textContent = "Kefka, Lord of the Dungeon";
+        document.getElementById("enemy-hp").textContent = state.finalMonsterHealth;
+        document.getElementById("enemy-max-hp").textContent = state.finalMonsterMaxHealth;
+        document.getElementById("enemy-hp-bar").style.width =
+          `${(state.finalMonsterHealth / state.finalMonsterMaxHealth) * 100}%`;
+
+        btnAttack.disabled = false;
+        btnAttackLabel.textContent = "Strike Kefka";
+        btnAdvanceLabel.textContent = "Attempt to Flee (Locked)";
+        fleeBar.classList.add("hidden");
+      } else {
+        enemyHud.classList.add("hidden");
+        btnAttack.disabled = true;
+        btnAttackLabel.textContent = "No Enemy Present";
+        btnAdvanceLabel.textContent = state.roomCount >= 10 ? "Enter Throne Room" : "Enter Next Room";
+        fleeBar.classList.add("hidden");
+      }
+
+      // Render Weapon Slots
+      const weaponContainer = document.getElementById("weapon-slots-container");
+      weaponContainer.innerHTML = "";
+      ["slotWeapon1", "slotWeapon2"].forEach((slotKey, index) => {
+        const w = state.inventorySlots[slotKey];
+        const isEmpty = w.Name === "Empty";
+        const isEquipped = !isEmpty && state.currentWeapon === w;
+
+        const card = document.createElement("div");
+        card.className = `rounded-xl p-3 border transition ${
+          isEquipped
+            ? "bg-amber-500/10 border-amber-500/50"
+            : "bg-[#181b24] border-gray-800"
+        }`;
+
+        if (isEmpty) {
+          card.innerHTML = `
+            <div class="flex justify-between items-center text-[11px] font-mono-code text-gray-500 mb-1">
+              <span>SLOT ${index + 1}</span>
+              <span>EMPTY</span>
+            </div>
+            <div class="text-xs text-gray-500 italic py-2">No weapon stored</div>
+          `;
+        } else {
+          card.innerHTML = `
+            <div class="flex justify-between items-center text-[11px] font-mono-code mb-1">
+              <span class="text-gray-400">SLOT ${index + 1}</span>
+              ${isEquipped ? '<span class="text-amber-400 font-bold">EQUIPPED</span>' : '<span class="text-gray-500">STOWED</span>'}
+            </div>
+            <div class="font-semibold text-sm text-gray-100 truncate">${w.Name}</div>
+            <div class="text-[11px] font-mono-code text-gray-400 mt-0.5 mb-2.5">Pwr +${w.weaponPower} • Dur ${w.weaponDurability}</div>
+            <div class="flex gap-1.5">
+              <button data-equip="${slotKey}" class="flex-1 py-1.5 px-2 rounded-lg text-[11px] font-semibold ${
+                isEquipped
+                  ? "bg-amber-500/20 text-amber-300 cursor-default"
+                  : "bg-amber-600 hover:bg-amber-500 text-gray-950 cursor-pointer"
+              }" ${isEquipped ? "disabled" : ""}>
+                ${isEquipped ? "In Hand" : "Equip"}
+              </button>
+              <button data-discard="${slotKey}" title="Discard Weapon" class="py-1.5 px-2 rounded-lg text-[11px] bg-gray-800 hover:bg-rose-900/60 text-gray-400 hover:text-rose-300 transition cursor-pointer">
+                Drop
+              </button>
+            </div>
+          `;
+        }
+        weaponContainer.appendChild(card);
+      });
+
+      weaponContainer.querySelectorAll("[data-equip]").forEach(btn => {
+        btn.addEventListener("click", () => equipWeaponFromSlot(btn.dataset.equip));
+      });
+      weaponContainer.querySelectorAll("[data-discard]").forEach(btn => {
+        btn.addEventListener("click", () => discardWeaponFromSlot(btn.dataset.discard));
+      });
+
+      // Render Potion Slots
+      const potionContainer = document.getElementById("potion-slots-container");
+      potionContainer.innerHTML = "";
+      const potionMeta = [
+        { key: "slotPotion1", tag: "FULL HEAL", accent: "text-rose-400", effect: () => `Restores ${state.inventorySlots.slotPotion1.healthRestored} HP` },
+        { key: "slotPotion2", tag: "HALF HEAL", accent: "text-emerald-400", effect: () => `Restores ${state.inventorySlots.slotPotion2.healthRestored} HP` },
+        { key: "slotPotion3", tag: "XP BOOST", accent: "text-sky-400", effect: () => `Grants +${state.inventorySlots.slotPotion3.experienceGained} XP` }
+      ];
+
+      potionMeta.forEach(meta => {
+        const pot = state.inventorySlots[meta.key];
+        const hasQty = pot.Quantity > 0;
+        const row = document.createElement("div");
+        row.className = "rounded-xl bg-[#181b24] border border-gray-800 px-3.5 py-2.5 flex items-center justify-between gap-3";
+        row.innerHTML = `
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-semibold text-gray-200 truncate">${pot.Name}</span>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-mono-code bg-gray-900 ${meta.accent}">${meta.tag}</span>
+            </div>
+            <div class="text-[11px] font-mono-code text-gray-400 mt-0.5">${meta.effect()} • Qty: <span class="text-gray-200 font-bold">${pot.Quantity}</span></div>
+          </div>
+          <button data-drink="${meta.key}" ${!hasQty ? "disabled" : ""} class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+            hasQty
+              ? "bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer"
+              : "bg-gray-800/80 text-gray-600 cursor-not-allowed"
+          }">
+            Drink
+          </button>
+        `;
+        potionContainer.appendChild(row);
+      });
+
+      potionContainer.querySelectorAll("[data-drink]").forEach(btn => {
+        btn.addEventListener("click", () => drinkPotion(btn.dataset.drink));
+      });
+    }
+
+    // Event Bindings
+    document.getElementById("start-btn").addEventListener("click", () => {
+      document.getElementById("title-screen").classList.add("hidden");
+      resetGameState();
+      enterRoom(1);
+    });
+
+    document.getElementById("btn-attack").addEventListener("click", performAttack);
+    document.getElementById("btn-advance").addEventListener("click", performAdvanceOrRun);
+
+    document.getElementById("btn-clear-log").addEventListener("click", () => {
+      document.getElementById("combat-log").innerHTML = "";
+    });
+
+    document.getElementById("btn-play-again").addEventListener("click", () => {
+      resetGameState();
+      enterRoom(1);
+    });
+
+    // Initialize default background state
+    resetGameState();
+    renderAll();
+  </script>
+</body>
+</html>
